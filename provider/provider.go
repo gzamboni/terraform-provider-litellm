@@ -116,6 +116,7 @@ func NewProvider() *schema.Provider {
 			"litellm_model":          resourceModel(),
 			"litellm_team":           resourceTeam(),
 			"litellm_user":           resourceUser(),
+			"litellm_key":            resourceKey(),
 			"litellm_router_settings": resourceRouterSettings(),
 		},
 		ConfigureContextFunc: providerConfigure,
