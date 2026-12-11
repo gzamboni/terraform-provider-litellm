@@ -83,8 +83,29 @@ func resourceUserRead(ctx context.Context, d *schema.ResourceData, m interface{}
 }
 
 func resourceUserUpdate(ctx context.Context, d *schema.ResourceData, m interface{}) diag.Diagnostics {
-	if err := m.(*LitellmClient).DoJSON(ctx, "POST", "/user/update", userBody(d), nil); err != nil {
+	c := m.(*LitellmClient)
+	body := userBody(d)
+	// /user/update ignores teams (only /user/new takes them): membership moves through the team endpoints.
+	delete(body, "teams")
+	clearRemoved(d, body)
+	if err := c.DoJSON(ctx, "POST", "/user/update", body, nil); err != nil {
 		return diag.FromErr(err)
+	}
+	if d.HasChange("teams") {
+		o, n := d.GetChange("teams")
+		oldSet, newSet := o.(*schema.Set), n.(*schema.Set)
+		for _, t := range oldSet.Difference(newSet).List() {
+			err := c.DoJSON(ctx, "POST", "/team/member_delete", map[string]interface{}{"team_id": t.(string), "user_id": d.Id()}, nil)
+			if err != nil && !isGone(err) {
+				return diag.FromErr(err)
+			}
+		}
+		for _, t := range newSet.Difference(oldSet).List() {
+			member := map[string]interface{}{"user_id": d.Id(), "role": "user"}
+			if err := c.DoJSON(ctx, "POST", "/team/member_add", map[string]interface{}{"team_id": t.(string), "member": member}, nil); err != nil {
+				return diag.FromErr(err)
+			}
+		}
 	}
 	return resourceUserRead(ctx, d, m)
 }

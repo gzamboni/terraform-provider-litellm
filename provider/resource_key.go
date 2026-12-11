@@ -111,6 +111,7 @@ func resourceKeyRead(ctx context.Context, d *schema.ResourceData, m interface{})
 func resourceKeyUpdate(ctx context.Context, d *schema.ResourceData, m interface{}) diag.Diagnostics {
 	body := keyBody(d)
 	body["key"] = keyRef(d)
+	clearRemoved(d, body)
 	if err := m.(*LitellmClient).DoJSON(ctx, "POST", "/key/update", body, nil); err != nil {
 		return diag.FromErr(err)
 	}

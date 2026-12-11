@@ -52,6 +52,22 @@ func commonBody(d *schema.ResourceData) map[string]interface{} {
 	return body
 }
 
+// clearRemoved adds to an update body the common attributes that were dropped from the configuration, so LiteLLM
+// clears them instead of keeping the old value: null for numbers, strings and metadata, [] for models. (0 would
+// mean a zero limit, not "unlimited".) commonBody skips unset values, which is right on create but not on update.
+func clearRemoved(d *schema.ResourceData, body map[string]interface{}) {
+	for k := range commonSchema() {
+		if _, set := body[k]; set || !d.HasChange(k) {
+			continue
+		}
+		if k == "models" {
+			body[k] = []interface{}{}
+		} else {
+			body[k] = nil
+		}
+	}
+}
+
 // commonRead stores the common attributes found in info.
 func commonRead(d *schema.ResourceData, info map[string]interface{}) error {
 	if v, ok := info["models"].([]interface{}); ok {

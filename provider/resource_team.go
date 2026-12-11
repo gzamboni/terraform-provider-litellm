@@ -60,6 +60,7 @@ func resourceTeamRead(ctx context.Context, d *schema.ResourceData, m interface{}
 func resourceTeamUpdate(ctx context.Context, d *schema.ResourceData, m interface{}) diag.Diagnostics {
 	body := teamBody(d)
 	body["team_id"] = d.Id()
+	clearRemoved(d, body)
 	if err := m.(*LitellmClient).DoJSON(ctx, "POST", "/team/update", body, nil); err != nil {
 		return diag.FromErr(err)
 	}
