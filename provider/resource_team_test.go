@@ -25,7 +25,7 @@ func newFakeAPI(t *testing.T) *fakeAPI {
 	f := &fakeAPI{t: t, bodies: map[string]map[string]interface{}{}, resp: map[string]string{}, status: map[string]int{}}
 	f.server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		assert.Equal(t, "Bearer test-token", r.Header.Get("Authorization"))
-		if r.Method == http.MethodPost {
+		if r.Method == http.MethodPost || r.Method == http.MethodPatch {
 			var b map[string]interface{}
 			require.NoError(t, json.NewDecoder(r.Body).Decode(&b))
 			f.bodies[r.URL.Path] = b
