@@ -4,6 +4,8 @@
 
 A Terraform provider to manage models in a LiteLLM instance. This provider allows you to automate the creation, updating, and deletion of models in LiteLLM using Terraform.
 
+Resources: `litellm_model`, `litellm_router_settings`, `litellm_team`, `litellm_user`, `litellm_key` (see `docs/resources/`).
+
 ## Table of Contents
 
 - [Terraform Provider for LiteLLM](#terraform-provider-for-litellm)
