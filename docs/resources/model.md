@@ -91,5 +91,7 @@ The provider does not read model parameters back from LiteLLM. `litellm_params`,
 
 ```shell
 #!/bin/sh
-terraform import litellm_model.example_model existing-model-name
+# The id is model_info.id: the one set in the configuration, or the UUID LiteLLM generated for a model added in its UI.
+# The parameters are not read back, so the first apply sends the configured ones.
+terraform import litellm_model.example_model <model_info.id>
 ```

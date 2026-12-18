@@ -54,3 +54,23 @@ func TestResourceCredentialReadGone(t *testing.T) {
 	assert.False(t, res.ReadContext(context.Background(), d, api.client()).HasError())
 	assert.Equal(t, "", d.Id())
 }
+
+// A credential created in the LiteLLM UI is adopted by its name. LiteLLM redacts the values on read, so they stay out of
+// state and the first apply sends the configured ones.
+func TestResourceCredentialImport(t *testing.T) {
+	api := newFakeAPI(t)
+	api.resp["/credentials/by_name/UI-Credential"] = `{"credential_name":"UI-Credential","credential_info":{"custom_llm_provider":"openai"},"credential_values":{"api_key":"sk-***"}}`
+
+	res := resourceCredential()
+	require.NotNil(t, res.Importer, "litellm_credential supports import")
+	d := res.Data(nil)
+	d.SetId("UI-Credential")
+
+	imported, err := res.Importer.StateContext(context.Background(), d, api.client())
+	require.NoError(t, err)
+	require.Len(t, imported, 1)
+	require.False(t, res.ReadContext(context.Background(), imported[0], api.client()).HasError())
+	assert.Equal(t, "UI-Credential", imported[0].Get("credential_name"))
+	assert.Equal(t, map[string]interface{}{"custom_llm_provider": "openai"}, imported[0].Get("credential_info"))
+	assert.Empty(t, imported[0].Get("credential_values"))
+}

@@ -16,6 +16,9 @@ func resourceCredential() *schema.Resource {
 		ReadContext:   resourceCredentialRead,
 		UpdateContext: resourceCredentialUpdate,
 		DeleteContext: resourceCredentialDelete,
+		// The id is the credential name. The values are redacted on read, so they are not imported: the first apply
+		// sends the configured ones.
+		Importer: &schema.ResourceImporter{StateContext: schema.ImportStatePassthroughContext},
 		Schema: map[string]*schema.Schema{
 			"credential_name": {Type: schema.TypeString, Required: true, ForceNew: true, Description: "Name models use to refer to the credential."},
 			"credential_values": {
