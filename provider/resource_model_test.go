@@ -325,3 +325,21 @@ func TestResourceModelPlan(t *testing.T) {
 		assert.False(t, diff.RequiresNew())
 	})
 }
+
+// A model created in the LiteLLM UI is adopted by the id LiteLLM gave it. Read, update and delete look the model up by
+// model_info.id, so the import puts the id there.
+func TestResourceModelImport(t *testing.T) {
+	api := newFakeAPI(t)
+	api.resp["/model/info"] = `{"data":[{"model_name":"speech","model_info":{"id":"0f1e2d3c-0000-4000-8000-000000000001"}}]}`
+
+	res := resourceModel()
+	require.NotNil(t, res.Importer, "litellm_model supports import")
+	d := res.Data(nil)
+	d.SetId("0f1e2d3c-0000-4000-8000-000000000001")
+
+	imported, err := res.Importer.StateContext(context.Background(), d, api.client())
+	require.NoError(t, err)
+	require.Len(t, imported, 1)
+	assert.Equal(t, map[string]interface{}{"id": "0f1e2d3c-0000-4000-8000-000000000001"}, imported[0].Get("model_info"))
+	assert.False(t, res.ReadContext(context.Background(), imported[0], api.client()).HasError())
+}

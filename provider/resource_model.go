@@ -20,6 +20,7 @@ func resourceModel() *schema.Resource {
 		UpdateContext: resourceModelUpdate,
 		DeleteContext: resourceModelDelete,
 		CustomizeDiff: resourceModelCustomizeDiff,
+		Importer:      &schema.ResourceImporter{StateContext: resourceModelImport},
 		Schema: map[string]*schema.Schema{
 			"id": {
 				Type:        schema.TypeString,
@@ -56,6 +57,16 @@ func resourceModel() *schema.Resource {
 			},
 		},
 	}
+}
+
+// resourceModelImport adopts a model by its model_info.id (the id LiteLLM generates for a model added in its UI). Read,
+// update and delete find the model again by model_info.id, so it goes into state with it; the rest comes from the
+// configuration on the first apply, because the provider does not read parameters back.
+func resourceModelImport(ctx context.Context, d *schema.ResourceData, m interface{}) ([]*schema.ResourceData, error) {
+	if err := d.Set("model_info", map[string]interface{}{"id": d.Id()}); err != nil {
+		return nil, err
+	}
+	return []*schema.ResourceData{d}, nil
 }
 
 // parseJSONObject decodes a JSON object, keeping every value as written.
